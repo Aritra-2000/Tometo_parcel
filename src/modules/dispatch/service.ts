@@ -3,7 +3,7 @@ import { config } from "../../config";
 import * as dispatchRepo from "./repo";
 import { getNearbyRiders } from "../riders/service";
 import { AppError, ErrorCodes } from "../../common/errors";
-// import { enqueueDispatch, enqueueOfferExpiry, cancelOfferExpiry } from "../../queue";
+import { enqueueDispatch, enqueueOfferExpiry, cancelOfferExpiry } from "../../queue";
 import { publishTracking } from "../../common/tracking";
 
 export async function runDispatch(orderId: string): Promise<{ dispatched: boolean; reason?: string }> {
@@ -46,7 +46,7 @@ export async function runDispatch(orderId: string): Promise<{ dispatched: boolea
     }
     if (offer) {
       // Side effects only after DB commit succeeds
-      // enqueueOfferExpiry(offer.id, config.offerTtlSeconds * 1000);
+      enqueueOfferExpiry(offer.id, config.offerTtlSeconds * 1000);
       publishTracking(order.id, {
         type: "offer_created",
         order_id: order.id,
@@ -78,7 +78,7 @@ export async function handleAcceptOffer(
   }
   try {
     const result = await dispatchRepo.acceptOffer(offerId, riderId);
-    // cancelOfferExpiry(offerId);
+    cancelOfferExpiry(offerId);
     publishTracking(result.orderId, {
       type: "rider_assigned",
       order_id: result.orderId,
@@ -117,7 +117,7 @@ export async function sweepExpiredOffers() {
 export async function sweepReadyUnassigned() {
   const orderIds = await dispatchRepo.getOrdersNeedingRedispatch();
   for (const orderId of orderIds) {
-    // enqueueDispatch(orderId, 0);
+    enqueueDispatch(orderId, 0);
   }
   return orderIds.length;
 }

@@ -4,7 +4,7 @@ import { query } from "./db";
 import { logger } from "./common/logger";
 import { setRiderOffline, getStaleRiderIdsDb } from "./modules/riders/repo";
 import { cancelOffersForOrder } from "./modules/dispatch/repo";
-// import { enqueueDispatch, clearQueues } from "./queue";
+import { enqueueDispatch, clearQueues } from "./queue";
 import { isEntryPoint } from "./common/entry";
 
 let offlineInterval: NodeJS.Timeout | null = null;
@@ -28,7 +28,7 @@ async function sweepOfflineRiders() {
     );
     for (const po of pendingOffersRes.rows) {
       await cancelOffersForOrder(po.order_id);
-      // enqueueDispatch(po.order_id, 0);
+      enqueueDispatch(po.order_id, 0);
     }
   }
   if (offlineRiders.length > 0) {
@@ -81,7 +81,7 @@ export async function stopWorker() {
     clearInterval(readySweepInterval);
     readySweepInterval = null;
   }
-  // clearQueues();
+  clearQueues();
 }
 
 if (isEntryPoint(import.meta.url)) {
