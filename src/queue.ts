@@ -6,8 +6,8 @@ const expiryTimers = new Map<string, NodeJS.Timeout>();
 
 const MAX_DISPATCH_ATTEMPTS = 3;
 
-export function enqueueDispatch(orderId: string, attempt = 0): void {
-  if (pendingDispatch.has(orderId) && attempt === 0) return;
+export function enqueueDispatch(orderId: string, attempt = 0): boolean {
+  if (pendingDispatch.has(orderId) && attempt === 0) return false;
   pendingDispatch.add(orderId);
 
   const delayMs = attempt === 0 ? 0 : Math.pow(2, attempt) * 1000;
@@ -36,6 +36,7 @@ export function enqueueDispatch(orderId: string, attempt = 0): void {
 
   timer.unref();
   dispatchTimers.set(orderId, timer);
+  return true;
 }
 
 export function enqueueOfferExpiry(offerId: string, delayMs: number): void {

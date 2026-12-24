@@ -5,7 +5,7 @@ import { errorResponse, requestIdMiddleware } from "./common/errors";
 import { closeDb, pool } from "./db";
 import { startWorker, stopWorker } from "./worker";
 import { isEntryPoint } from "./common/entry";
-// import docsRouter from "./modules/docs/routes";
+import docsRouter from "./modules/docs/routes";
 import { seedAdmin } from "./modules/auth/service";
 import routes from "./routes";
 
@@ -19,7 +19,7 @@ app.get("/health", (_req: Request, res: Response) => {
   res.json({ status: "ok" });
 });
 
-// app.use("/", docsRouter);
+app.use("/", docsRouter);
 app.use("/api", routes);
 
 app.use((req: Request, res: Response) => {

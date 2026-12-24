@@ -48,7 +48,9 @@ async function sweepExpiredOffersJob() {
 async function sweepReadyUnassignedJob() {
   try {
     const count = await dispatchService.sweepReadyUnassigned();
-    if (count > 0) logger.info({ count }, "re-dispatched ready-unassigned orders");
+    // Debug, not info: a READY order waiting for a rider is a normal state,
+    // and this sweeper runs every 5s — info level floods the logs.
+    if (count > 0) logger.debug({ count }, "re-dispatched ready-unassigned orders");
   } catch (err) {
     logger.error({ err }, "ready-unassigned sweep failed");
   }
