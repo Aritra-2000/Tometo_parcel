@@ -56,6 +56,8 @@ Webhook secret used by the mock/grading flow: `PAYMENT_WEBHOOK_SECRET=whsec_aiop
 | `RIDER_OFFLINE_AFTER_SECONDS` | 60 | Offline detection window |
 | `RIDER_AVG_SPEED_KMPH` | 20 | ETA speed |
 | `ANTHROPIC_API_KEY` | (empty) | Optional; support falls back to deterministic mode |
+| `RATE_LIMIT_PER_MINUTE` | 300 | Bonus rate limit per user/IP (429 + `Retry-After`) |
+| `RATE_LIMIT_LOCATION_PER_MINUTE` | 1800 | Higher bucket for rider location pings |
 
 ---
 
@@ -167,6 +169,14 @@ Rider pings update an in-memory `Map` (`src/store.ts`) in O(1) time. Nearby ride
   npx vitest run test/unit
   ```
 - Integration (requires PostgreSQL via `DATABASE_URL`): idempotency, dispatch race, capacity race, double accept, offline sweep, payments webhook, support.
+  ```bash
+  npm test
+  ```
+- Simulator (with server running and `EVAL_ENABLED=true`):
+  ```bash
+  npm run simulate
+  ```
+ PostgreSQL via `DATABASE_URL`): idempotency, dispatch race, capacity race, double accept, offline sweep, payments webhook, support.
   ```bash
   npm test
   ```
