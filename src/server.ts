@@ -3,7 +3,7 @@ import { config } from "./config";
 import { logger } from "./common/logger";
 import { errorResponse, requestIdMiddleware } from "./common/errors";
 import { closeDb, pool } from "./db";
-// import { startWorker, stopWorker } from "./worker";
+import { startWorker, stopWorker } from "./worker";
 import { isEntryPoint } from "./common/entry";
 // import docsRouter from "./modules/docs/routes";
 import { seedAdmin } from "./modules/auth/service";
@@ -59,7 +59,7 @@ export async function start() {
   }
 
   // Start background sweepers in the same process (no separate worker/Redis needed)
-  //   await startWorker();
+    await startWorker();
 
   server = app.listen(config.port, () => {
     logger.info({ port: config.port }, `Tomato Live API listening on :${config.port}`);
@@ -72,8 +72,8 @@ export async function stop() {
     await new Promise<void>((resolve) => server!.close(() => resolve()));
     server = null;
   }
-//     await stopWorker();
-       await closeDb();
+    await stopWorker();
+    await closeDb();
 }
 
 if (isEntryPoint(import.meta.url)) {
