@@ -2,11 +2,12 @@ import express, { Application, NextFunction, Request, Response } from "express";
 import { config } from "./config";
 import { logger } from "./common/logger";
 import { errorResponse, requestIdMiddleware } from "./common/errors";
-// import { closeDb, pool } from "./db";
+import { closeDb, pool } from "./db";
 // import { startWorker, stopWorker } from "./worker";
 import { isEntryPoint } from "./common/entry";
 // import docsRouter from "./modules/docs/routes";
-// import { seedAdmin } from "./modules/auth/service";
+import { seedAdmin } from "./modules/auth/service";
+import routes from "./routes";
 
 const app: Application = express();
 
@@ -18,7 +19,7 @@ app.get("/health", (_req: Request, res: Response) => {
   res.json({ status: "ok" });
 });
 
-app.use("/", docsRouter);
+// app.use("/", docsRouter);
 app.use("/api", routes);
 
 app.use((req: Request, res: Response) => {
@@ -58,7 +59,7 @@ export async function start() {
   }
 
   // Start background sweepers in the same process (no separate worker/Redis needed)
-  await startWorker();
+  //   await startWorker();
 
   server = app.listen(config.port, () => {
     logger.info({ port: config.port }, `Tomato Live API listening on :${config.port}`);
@@ -71,8 +72,8 @@ export async function stop() {
     await new Promise<void>((resolve) => server!.close(() => resolve()));
     server = null;
   }
-  await stopWorker();
-  await closeDb();
+//     await stopWorker();
+       await closeDb();
 }
 
 if (isEntryPoint(import.meta.url)) {
