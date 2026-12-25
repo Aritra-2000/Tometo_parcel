@@ -31,5 +31,8 @@ export const config = {
   dispatchRadiusMeters: optionalInt("DISPATCH_RADIUS_METERS", 5000),
   riderOfflineAfterSeconds: optionalInt("RIDER_OFFLINE_AFTER_SECONDS", 60),
   riderAvgSpeedKmph: optionalInt("RIDER_AVG_SPEED_KMPH", 20),
+  // Bonus rate limiting (spec §17): per-user/IP fixed window, 429 + Retry-After.
+  rateLimitPerMinute: optionalInt("RATE_LIMIT_PER_MINUTE", 300),
+  rateLimitLocationPerMinute: optionalInt("RATE_LIMIT_LOCATION_PER_MINUTE", 1800),
   nodeEnv: optional("NODE_ENV", "development"),
 };

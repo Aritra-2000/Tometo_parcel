@@ -2,16 +2,18 @@ import express, { Application, NextFunction, Request, Response } from "express";
 import { config } from "./config";
 import { logger } from "./common/logger";
 import { errorResponse, requestIdMiddleware } from "./common/errors";
+import { rateLimitMiddleware } from "./common/ratelimit";
 import { closeDb, pool } from "./db";
 import { startWorker, stopWorker } from "./worker";
 import { isEntryPoint } from "./common/entry";
-// import docsRouter from "./modules/docs/routes";
+import docsRouter from "./modules/docs/routes";
 import { seedAdmin } from "./modules/auth/service";
 import routes from "./routes";
 
 const app: Application = express();
 
 app.use(requestIdMiddleware);
+app.use(rateLimitMiddleware);
 app.use(express.json({ verify: (req, _res, buf) => { (req as any).rawBody = buf; } }));
 app.use(express.urlencoded({ extended: true }));
 
@@ -19,7 +21,7 @@ app.get("/health", (_req: Request, res: Response) => {
   res.json({ status: "ok" });
 });
 
-// app.use("/", docsRouter);
+app.use("/", docsRouter);
 app.use("/api", routes);
 
 app.use((req: Request, res: Response) => {

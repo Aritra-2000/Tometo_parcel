@@ -116,8 +116,11 @@ export async function sweepExpiredOffers() {
 
 export async function sweepReadyUnassigned() {
   const orderIds = await dispatchRepo.getOrdersNeedingRedispatch();
+  let enqueued = 0;
   for (const orderId of orderIds) {
-    enqueueDispatch(orderId, 0);
+    // Skip orders already waiting in the queue (retries in progress),
+    // so the count only reflects newly dispatched orders.
+    if (enqueueDispatch(orderId, 0)) enqueued++;
   }
-  return orderIds.length;
+  return enqueued;
 }

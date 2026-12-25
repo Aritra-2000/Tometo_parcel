@@ -1,0 +1,25 @@
+# Render blueprint for Tomato Live (spec §2/§14: deploy from GitHub + managed Postgres).
+# 1. Push this repo to GitHub. 2. In Render: New > Blueprint -> select the repo.
+# 3. Set DATABASE_URL (sync:false = paste your Postgres URL incl. ?sslmode=require; no committed secrets).
+services:
+  - type: web
+    name: tomato-live
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build
+    preDeployCommand: npm run migrate
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: EVAL_ENABLED
+        value: "true"
+      - key: PAYMENT_WEBHOOK_SECRET
+        value: whsec_aiopen_r2_test
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false

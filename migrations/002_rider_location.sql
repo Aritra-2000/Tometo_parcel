@@ -1,6 +1,7 @@
 -- 002_rider_location.sql
 -- Rider hot state in Postgres (no Redis). One row per rider, updated on each ping.
-CREATE TABLE IF NOT EXISTS rider_locations (
+-- UNLOGGED per spec §8: high-frequency single-row upserts, no WAL cost.
+CREATE UNLOGGED TABLE IF NOT EXISTS rider_locations (
   rider_id uuid PRIMARY KEY REFERENCES riders(id) ON DELETE CASCADE,
   lat double precision NOT NULL,
   lng double precision NOT NULL,
