@@ -1,6 +1,8 @@
 import { createHmac } from "crypto";
+import "dotenv/config";
 
-const BASE = "http://localhost:3000";
+// BASE_URL if set, else the PORT from .env (default 3000).
+const BASE = process.env.BASE_URL || `http://localhost:${process.env.PORT ?? "3000"}`;
 const SECRET = "whsec_aiopen_r2_test";
 
 function signWebhook(body: string) {
@@ -50,23 +52,26 @@ async function main() {
   const ready = await json(`/api/orders/${order.id}/status`, { method: "POST", headers: { Authorization: `Bearer ${rest.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ status: "READY" }) });
   if (ready.status !== 200) { console.error("ready fail", ready.status, ready.body); process.exit(1); }
 
-  // poll for offer up to 5s
+  // Poll for an offer across ALL riders up to 5s: dispatch offers the order
+  // to the nearest free rider, which is not necessarily riders[0].
   let offerId: string | null = null;
-  const tOffer = Date.now();
-  for (let i = 0; i < 50; i++) {
-    const o = await json(`/api/riders/${rider.id}/offers`, { headers: { Authorization: `Bearer ${rider.token}` } });
-    if (o.body?.offers?.length) { offerId = o.body.offers[0].offer_id; break; }
-    await sleep(100);
+  let offeredRider: any = null;
+  for (let i = 0; i < 50 && !offerId; i++) {
+    for (const r of actors.body.riders) {
+      const o = await json(`/api/riders/${r.id}/offers`, { headers: { Authorization: `Bearer ${r.token}` } });
+      if (o.body?.offers?.length) { offerId = o.body.offers[0].offer_id; offeredRider = r; break; }
+    }
+    if (!offerId) await sleep(100);
   }
-  if (!offerId) { console.error("NO OFFER within 5s"); process.exit(1); }
+  if (!offerId || !offeredRider) { console.error("NO OFFER within 5s"); process.exit(1); }
   const offerLatency = (Date.now() - tReady) / 1000;
 
-  const accept = await json(`/api/riders/${rider.id}/offers/${offerId}/accept`, { method: "POST", headers: { Authorization: `Bearer ${rider.token}` } });
+  const accept = await json(`/api/riders/${offeredRider.id}/offers/${offerId}/accept`, { method: "POST", headers: { Authorization: `Bearer ${offeredRider.token}` } });
   if (accept.status !== 200) { console.error("accept fail", accept.status, accept.body); process.exit(1); }
 
-  const pick = await json(`/api/orders/${order.id}/status`, { method: "POST", headers: { Authorization: `Bearer ${rider.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ status: "PICKED_UP" }) });
+  const pick = await json(`/api/orders/${order.id}/status`, { method: "POST", headers: { Authorization: `Bearer ${offeredRider.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ status: "PICKED_UP" }) });
   if (pick.status !== 200) { console.error("pickup fail", pick.status, pick.body); process.exit(1); }
-  const deliv = await json(`/api/orders/${order.id}/status`, { method: "POST", headers: { Authorization: `Bearer ${rider.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ status: "DELIVERED" }) });
+  const deliv = await json(`/api/orders/${order.id}/status`, { method: "POST", headers: { Authorization: `Bearer ${offeredRider.token}`, "Content-Type": "application/json" }, body: JSON.stringify({ status: "DELIVERED" }) });
   if (deliv.status !== 200) { console.error("deliver fail", deliv.status, deliv.body); process.exit(1); }
 
   console.log(`E2E OK: READY->offer ${offerLatency.toFixed(2)}s, total flow completed. rider_capacity=${rider.capacity}`);
