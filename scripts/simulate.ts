@@ -1,6 +1,9 @@
 import { createHmac } from "crypto";
+import "dotenv/config";
 
-const BASE = process.env.BASE_URL || "http://localhost:3000";
+// BASE_URL if set, else the PORT from .env (default 3000) — so this works
+// unchanged whether the server runs on 3000, 3001, or a deployed URL.
+const BASE = process.env.BASE_URL || `http://localhost:${process.env.PORT ?? "3000"}`;
 const SECRET = process.env.PAYMENT_WEBHOOK_SECRET || "whsec_aiopen_r2_test";
 
 const RIDERS = Number(process.env.SIM_RIDERS || 100);

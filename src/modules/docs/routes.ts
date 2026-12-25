@@ -99,6 +99,7 @@ const spec = {
       get: {
         summary: "SSE stream order tracking",
         security: [{ bearer: [] }],
+        parameters: [{ in: "path", name: "id", required: true, schema: { type: "string", format: "uuid" } }],
         description: "Returns text/event-stream. Events: snapshot, status, rider_assigned, location, eta. Auth via Bearer header or ?token=.",
         responses: { "200": { description: "SSE stream", content: { "text/event-stream": { schema: { type: "string" } } } } },
       },
@@ -139,7 +140,27 @@ const spec = {
       },
     },
     "/api/payments/mock/charge": {
-      post: { summary: "Admin: trigger a mock payment charge (signed webhook)", security: [{ bearer: [] }], responses: { "200": { description: "ok" } } },
+      post: {
+        summary: "Admin: trigger a mock payment charge (signed webhook)",
+        security: [{ bearer: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                properties: {
+                  order_id: { type: "string", format: "uuid" },
+                  amount: { type: "number" },
+                },
+                required: ["order_id", "amount"],
+              },
+              example: { order_id: "00000000-0000-0000-0000-000000000000", amount: 250 },
+            },
+          },
+        },
+        responses: { "200": { description: "{ paid: true, order_id }" }, "400": { description: "amount does not match order total" } },
+      },
     },
     "/api/support/ask": {
       post: {
