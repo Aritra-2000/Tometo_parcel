@@ -181,7 +181,3 @@ Rider pings update an in-memory `Map` (`src/store.ts`) in O(1) time. Nearby ride
   ```bash
   npm test
   ```
-- Simulator (with server running and `EVAL_ENABLED=true`):
-  ```bash
-  npm run simulate
-  ```
