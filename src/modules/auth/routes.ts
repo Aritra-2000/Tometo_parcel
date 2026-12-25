@@ -1,11 +1,24 @@
 import { Router } from "express";
-import { loginSchema } from "./schemas";
+import { loginSchema, signupSchema } from "./schemas";
 import * as authService from "./service";
 import { validateBody } from "../../common/validation";
 import { authenticate, requireRole } from "../../common/auth";
 import { AppError, ErrorCodes } from "../../common/errors";
 
 const router = Router();
+
+router.post(
+  "/signup",
+  validateBody(signupSchema),
+  async (req, res, next) => {
+    try {
+      const result = await authService.signup(req.body);
+      res.status(201).json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 router.post(
   "/login",

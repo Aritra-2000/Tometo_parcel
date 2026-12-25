@@ -51,6 +51,16 @@ const spec = {
         responses: { "200": { description: "token, role, id" } },
       },
     },
+    "/api/auth/signup": {
+      post: {
+        summary: "Sign up (customer/restaurant/rider; admin cannot self-register)",
+        requestBody: {
+          required: true,
+          content: { "application/json": { schema: { type: "object", properties: { email: { type: "string" }, password: { type: "string", minLength: 8 }, role: { type: "string", enum: ["customer", "restaurant", "rider"] }, name: { type: "string" }, lat: { type: "number" }, lng: { type: "number" }, capacity: { type: "integer" } }, required: ["email", "password", "name"] } } },
+        },
+        responses: { "201": { description: "{token, role, id}" }, "400": { description: "validation (incl. restaurant without lat/lng, or role=admin)" }, "409": { description: "email already registered" } },
+      },
+    },
     "/api/eval/actors": {
       post: {
         summary: "Create test actors (EVAL_ENABLED=true)",
